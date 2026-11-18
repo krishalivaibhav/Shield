@@ -13,6 +13,8 @@ public struct BlockerDefinition: Sendable, Hashable, Identifiable {
     public let id: String
     public let title: String
     public let sources: [FilterSource]
+    /// Our own exception rules (Adblock Plus syntax), appended after the upstream lists.
+    public var extraRules: [String] = []
 }
 
 public enum FilterCatalog {
@@ -28,6 +30,14 @@ public enum FilterCatalog {
             src("EasyPrivacy", "https://easylist.to/easylist/easyprivacy.txt"),
             src("Peter Lowe's list",
                 "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=0&mimetype=plaintext"),
+        ], extraRules: [
+            // YouTube stalls playback ("Experiencing interruptions?") when its own
+            // playback-health/stats requests are blocked, so leave first-party
+            // YouTube traffic alone on YouTube pages. Ads are handled by ShieldTube.
+            "@@||youtube.com^$domain=youtube.com|youtube-nocookie.com",
+            "@@||youtube-nocookie.com^$domain=youtube.com|youtube-nocookie.com",
+            "@@||googlevideo.com^$domain=youtube.com|youtube-nocookie.com",
+            "@@||ytimg.com^$domain=youtube.com|youtube-nocookie.com",
         ]),
         BlockerDefinition(id: "ShieldAnnoyances", title: "Annoyances", sources: [
             src("Fanboy's Social", "https://easylist.to/easylist/fanboy-social.txt"),

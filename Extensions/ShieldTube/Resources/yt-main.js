@@ -25,7 +25,7 @@
   }
 
   const hasAds = (o) => o && typeof o === 'object' &&
-    (AD_KEYS.some((k) => k in o) || 'playerResponse' in o || Array.isArray(o));
+    (AD_KEYS.some((k) => k in o) || 'playerResponse' in o);
 
   // 1. JSON.parse: covers XHR and inline JSON parsing.
   const origParse = JSON.parse;

@@ -67,7 +67,7 @@ public enum FilterBuilder {
         }
         // De-duplicate identical lines across lists (e.g. EasyPrivacy and Peter Lowe overlap).
         var seen = Set<String>()
-        let merged = lists.joined().filter { seen.insert($0).inserted }
+        let merged = lists.joined().filter { seen.insert($0).inserted } + blocker.extraRules
         return convert(id: blocker.id, lines: merged)
     }
 }
