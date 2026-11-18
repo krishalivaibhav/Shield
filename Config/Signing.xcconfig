@@ -1,0 +1,12 @@
+// ============================================================================
+// SIGNING – the only setting you need to change.
+//
+// After adding your Apple ID in Xcode (Settings > Accounts), put your Team ID
+// here (10 characters, e.g. AB12CD34EF – shown in Xcode > Settings > Accounts >
+// your team, or developer.apple.com > Membership). Then re-run "xcodegen".
+// Leave empty for ad-hoc (CODE_SIGN_IDENTITY=-) verification builds.
+// ============================================================================
+DEVELOPMENT_TEAM =
+
+// Reverse-DNS prefix for the app and all extensions (must be unique to you).
+SHIELD_BUNDLE_PREFIX = com.krishalivaibhav.Shield

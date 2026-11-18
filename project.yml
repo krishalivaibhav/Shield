@@ -1,0 +1,151 @@
+# Generate Shield.xcodeproj with:  xcodegen generate
+# Signing team lives in Config/Signing.xcconfig (DEVELOPMENT_TEAM).
+name: Shield
+options:
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
+settings:
+  base:
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    ENABLE_HARDENED_RUNTIME: YES
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+packages:
+  ShieldConverter:
+    path: Tools/ShieldConverter
+targets:
+  Shield:
+    type: application
+    platform: macOS
+    sources:
+      - App
+      - Shared
+    dependencies:
+      - package: ShieldConverter
+        product: ShieldCore
+      - target: ShieldAds
+      - target: ShieldPrivacy
+      - target: ShieldAnnoyances
+      - target: ShieldTube
+      - sdk: SafariServices.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(SHIELD_BUNDLE_PREFIX)
+        PRODUCT_NAME: Shield
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Shield
+        LSApplicationCategoryType: public.app-category.utilities
+        ShieldBundlePrefix: $(SHIELD_BUNDLE_PREFIX)
+        ShieldAppGroup: $(TeamIdentifierPrefix)$(SHIELD_BUNDLE_PREFIX)
+    entitlements:
+      path: App/Shield.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.application-groups: ["$(TeamIdentifierPrefix)$(SHIELD_BUNDLE_PREFIX)"]
+  ShieldAds:
+    type: app-extension
+    platform: macOS
+    sources:
+      - Extensions/ContentBlocker
+      - Shared
+      - path: Extensions/ShieldAds/blockerList.json
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(SHIELD_BUNDLE_PREFIX).ShieldAds
+    info:
+      path: Extensions/ShieldAds/Info.plist
+      properties:
+        CFBundleDisplayName: ShieldAds
+        ShieldBlockerID: ShieldAds
+        ShieldAppGroup: $(TeamIdentifierPrefix)$(SHIELD_BUNDLE_PREFIX)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.content-blocker
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ContentBlockerRequestHandler
+    entitlements:
+      path: Extensions/ShieldAds/ShieldAds.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups: ["$(TeamIdentifierPrefix)$(SHIELD_BUNDLE_PREFIX)"]
+  ShieldPrivacy:
+    type: app-extension
+    platform: macOS
+    sources:
+      - Extensions/ContentBlocker
+      - Shared
+      - path: Extensions/ShieldPrivacy/blockerList.json
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(SHIELD_BUNDLE_PREFIX).ShieldPrivacy
+    info:
+      path: Extensions/ShieldPrivacy/Info.plist
+      properties:
+        CFBundleDisplayName: ShieldPrivacy
+        ShieldBlockerID: ShieldPrivacy
+        ShieldAppGroup: $(TeamIdentifierPrefix)$(SHIELD_BUNDLE_PREFIX)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.content-blocker
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ContentBlockerRequestHandler
+    entitlements:
+      path: Extensions/ShieldPrivacy/ShieldPrivacy.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups: ["$(TeamIdentifierPrefix)$(SHIELD_BUNDLE_PREFIX)"]
+  ShieldAnnoyances:
+    type: app-extension
+    platform: macOS
+    sources:
+      - Extensions/ContentBlocker
+      - Shared
+      - path: Extensions/ShieldAnnoyances/blockerList.json
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(SHIELD_BUNDLE_PREFIX).ShieldAnnoyances
+    info:
+      path: Extensions/ShieldAnnoyances/Info.plist
+      properties:
+        CFBundleDisplayName: ShieldAnnoyances
+        ShieldBlockerID: ShieldAnnoyances
+        ShieldAppGroup: $(TeamIdentifierPrefix)$(SHIELD_BUNDLE_PREFIX)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.content-blocker
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ContentBlockerRequestHandler
+    entitlements:
+      path: Extensions/ShieldAnnoyances/ShieldAnnoyances.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups: ["$(TeamIdentifierPrefix)$(SHIELD_BUNDLE_PREFIX)"]
+  ShieldTube:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Extensions/ShieldTube/SafariWebExtensionHandler.swift
+      - path: Extensions/ShieldTube/Resources
+        buildPhase: resources
+    dependencies:
+      - sdk: SafariServices.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(SHIELD_BUNDLE_PREFIX).ShieldTube
+    info:
+      path: Extensions/ShieldTube/Info.plist
+      properties:
+        CFBundleDisplayName: ShieldTube
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
+    entitlements:
+      path: Extensions/ShieldTube/ShieldTube.entitlements
+      properties:
+        com.apple.security.app-sandbox: true

@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "ShieldTube",
+  "version": "1.0",
+  "description": "Removes YouTube video ads, banners and promoted content.",
+  "host_permissions": [
+    "*://*.youtube.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.youtube.com/*"
+      ],
+      "js": [
+        "yt-main.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "*://*.youtube.com/*"
+      ],
+      "js": [
+        "yt-skip.js"
+      ],
+      "css": [
+        "yt-hide.css"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ]
+}
