@@ -109,18 +109,37 @@ final class ShieldModel: ObservableObject {
             try? data.write(to: url, options: .atomic)
         }
         lastUpdated = meta.lastUpdated
-        statusMessage = failures.isEmpty ? "Filters updated." : failures.joined(separator: "\n")
+        if !reloadTimeouts.isEmpty && failures.isEmpty {
+            statusMessage = "Filters updated. Restart Safari (⌘Q) to apply them."
+        } else {
+            statusMessage = failures.isEmpty ? "Filters updated." : failures.joined(separator: "\n")
+        }
+        reloadTimeouts.removeAll()
         await refreshStates()
     }
 
+    /// Asks Safari to reload one blocker. Safari sometimes never answers (seen on macOS 27.3 beta),
+    /// so give up after 30 s; the new list is already on disk and Safari loads it on its next start.
     private func reload(_ blockerID: String) async throws {
         let id = extensionID(blockerID)
-        try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
-            SFContentBlockerManager.reloadContentBlocker(withIdentifier: id) { error in
-                if let error { cont.resume(throwing: error) } else { cont.resume() }
+        let finished = await withTaskGroup(of: Bool.self) { group -> Bool in
+            group.addTask {
+                await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+                    SFContentBlockerManager.reloadContentBlocker(withIdentifier: id) { _ in cont.resume() }
+                }
+                return true
             }
+            group.addTask {
+                try? await Task.sleep(for: .seconds(30))
+                return false
+            }
+            let first = await group.next() ?? false
+            group.cancelAll()
+            return first
         }
+        if !finished { reloadTimeouts.append(blockerID) }
     }
+    private var reloadTimeouts: [String] = []
 
     private func reloadAll() async {
         var errors: [String] = []
