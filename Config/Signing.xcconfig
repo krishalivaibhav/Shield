@@ -6,7 +6,7 @@
 // your team, or developer.apple.com > Membership). Then re-run "xcodegen".
 // Leave empty for ad-hoc (CODE_SIGN_IDENTITY=-) verification builds.
 // ============================================================================
-DEVELOPMENT_TEAM =
+DEVELOPMENT_TEAM = LC54H6KW98
 
 // Reverse-DNS prefix for the app and all extensions (must be unique to you).
 SHIELD_BUNDLE_PREFIX = com.krishalivaibhav.Shield
