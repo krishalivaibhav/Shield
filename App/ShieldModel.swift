@@ -122,20 +122,10 @@ final class ShieldModel: ObservableObject {
     /// so give up after 30 s; the new list is already on disk and Safari loads it on its next start.
     private func reload(_ blockerID: String) async throws {
         let id = extensionID(blockerID)
-        let finished = await withTaskGroup(of: Bool.self) { group -> Bool in
-            group.addTask {
-                await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
-                    SFContentBlockerManager.reloadContentBlocker(withIdentifier: id) { _ in cont.resume() }
-                }
-                return true
-            }
-            group.addTask {
-                try? await Task.sleep(for: .seconds(30))
-                return false
-            }
-            let first = await group.next() ?? false
-            group.cancelAll()
-            return first
+        let finished = await withCheckedContinuation { (cont: CheckedContinuation<Bool, Never>) in
+            let once = ResumeOnce(cont)
+            SFContentBlockerManager.reloadContentBlocker(withIdentifier: id) { _ in once.resume(true) }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 30) { once.resume(false) }
         }
         if !finished { reloadTimeouts.append(blockerID) }
     }
@@ -183,4 +173,15 @@ extension JSONDecoder {
 
 extension JSONEncoder {
     static let iso: JSONEncoder = { let e = JSONEncoder(); e.dateEncodingStrategy = .iso8601; return e }()
+}
+
+/// Resumes a continuation exactly once, whichever of Safari's answer or the timeout comes first.
+private final class ResumeOnce: @unchecked Sendable {
+    private let lock = NSLock()
+    private var cont: CheckedContinuation<Bool, Never>?
+    init(_ cont: CheckedContinuation<Bool, Never>) { self.cont = cont }
+    func resume(_ value: Bool) {
+        lock.lock(); let c = cont; cont = nil; lock.unlock()
+        c?.resume(returning: value)
+    }
 }
