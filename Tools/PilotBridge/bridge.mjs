@@ -31,7 +31,22 @@ let seq = 0;
 const remote = { pending: [], waiters: new Map(), pollers: new Set(), lastSeen: 0 };
 const pollers = new Set();
 // Chat between the ShieldPilot panel and the Claude Code session that drives Safari.
-const chat = { feed: [], inbox: [], waiters: new Set(), n: 0, lastMcp: 0 };
+const chat = { feed: [], inbox: [], waiters: new Set(), n: 0, lastMcp: 0, activity: [], status: null };
+// What the Claude Code agent is doing, in plain words, for the panel's "Now" card.
+function describe(name, input, out) {
+  const first = String(Array.isArray(out.content) ? (out.content.find((b) => b.type === 'text')?.text || '') : out.content || '').split('\n')[0].slice(0, 90);
+  let host = ''; try { host = new URL(/^[a-z]+:/i.test(input.url || '') ? input.url : 'https://' + input.url).hostname.replace(/^www\./, ''); } catch {}
+  const n = Array.isArray(input.fields) ? input.fields.length : 0;
+  const map = {
+    read_page: 'Read the page', read_form: 'Read the form', page_text: 'Read the page text', screenshot: 'Looked at the screen',
+    fill_form: 'Filled ' + n + ' field' + (n === 1 ? '' : 's'), find: 'Looked for "' + String(input.text || '').slice(0, 40) + '"',
+    scroll: 'Scrolled', navigate: input.url === 'back' ? 'Went back' : input.url === 'forward' ? 'Went forward' : 'Opened ' + (host || 'a page'),
+    new_tab: 'Opened a new tab' + (host ? ' · ' + host : ''), switch_tab: 'Switched tab', close_tab: 'Closed a tab', list_tabs: 'Checked open tabs',
+    mark_for_user: 'Left you a step', clear_mark: 'Cleared a step', wait_for: 'Waited for the page', upload_file: 'Attached a file', hover: 'Hovered',
+    key: 'Pressed ' + (input.key || 'a key'), click: first.startsWith('Clicked') ? first : 'Clicked', type: first.startsWith('Typed') ? first.replace(/ and pressed Enter$/, '') : 'Typed',
+  };
+  return out.isError ? (map[name] || name) + ' — failed: ' + first : (map[name] || name.replace(/_/g, ' '));
+}
 function chatPush(from, text, extra = {}) {
   const m = { n: ++chat.n, from, text: String(text).slice(0, 4000), ts: Date.now(), ...extra };
   chat.feed.push(m); if (chat.feed.length > 200) chat.feed.shift();
@@ -218,7 +233,12 @@ const server = http.createServer(async (req, res) => {
         const input = { ...(b.input || {}) };
         const agent = String(input.agent || b.agent || 'main'); delete input.agent;
         const prio = PRIO[input.priority] || PRIO.normal; delete input.priority;
-        return reply(200, await scheduledCall(agent, prio, b.name, input));
+        const out = await scheduledCall(agent, prio, b.name, input);
+        if (!['browser_status', 'release'].includes(b.name)) {
+          chat.activity.push({ ts: Date.now(), agent, tool: b.name, text: describe(b.name, input, out), err: !!out.isError });
+          if (chat.activity.length > 40) chat.activity.shift();
+        }
+        return reply(200, out);
       }
       if (!task || task.done || b.task !== task.id) return reply(200, { content: 'No active task.', isError: true });
       const callId = task.id + ':' + (++seq);
@@ -234,6 +254,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/internal/chat' && !origin && req.method === 'POST') {
       const b = await readJson(req); chat.lastMcp = Date.now();
       if (b.op === 'say') { chatPush('claude', b.text); return reply(200, { ok: true }); }
+      if (b.op === 'status') { chat.status = { title: String(b.title || '').slice(0, 120), step: String(b.step || '').slice(0, 160), ts: Date.now() }; return reply(200, { ok: true }); }
       if (b.op === 'take') return reply(200, { msgs: takeInbox() });
       if (b.op === 'wait') {
         if (!chat.inbox.length) await new Promise((r) => { const w = () => { clearTimeout(t); r(); }; const t = setTimeout(() => { chat.waiters.delete(w); r(); }, 25000); chat.waiters.add(w); });
@@ -250,7 +271,7 @@ const server = http.createServer(async (req, res) => {
       if (!String(b.text || '').trim()) return reply(400, { error: 'empty' });
       return reply(200, { msg: chatPush('user', b.text, { tab: b.tab || null }) });
     }
-    if (url.pathname === '/chat/feed') return reply(200, { msgs: chat.feed.slice(-60), connected: Date.now() - chat.lastMcp < 90000 });
+    if (url.pathname === '/chat/feed') return reply(200, { msgs: chat.feed.slice(-60), connected: Date.now() - chat.lastMcp < 90000, activity: chat.activity.slice(-8), status: chat.status, now: Date.now() });
     if (url.pathname === '/health') return reply(200, { ok: true, busy: !!(task && !task.done) });
     if (url.pathname === '/task' && req.method === 'POST') {
       const b = await readJson(req);

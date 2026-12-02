@@ -14,6 +14,7 @@ const TOOLS = [
   { name: 'key', description: 'Press a key on the focused element: Enter, Escape, Tab, ArrowDown, Backspace, etc.', inputSchema: obj({ key: { type: 'string' } }, ['key']) },
   { name: 'scroll', description: 'Scroll the page (or element id) up/down by screens (default 0.8).', inputSchema: obj({ direction: { type: 'string', enum: ['up', 'down'] }, amount: { type: 'number' }, to: { type: 'string', enum: ['top', 'bottom'] }, id: { type: 'integer' }, x: { type: 'number' }, y: { type: 'number' } }) },
   { name: 'find', description: 'Find an element by its visible text or aria-label anywhere on the page (even off-screen), scroll it into view and return its id and coordinates.', inputSchema: obj({ text: { type: 'string' }, index: { type: 'integer', description: 'Which match, default 0' } }, ['text']) },
+  { name: 'set_status', description: 'Show the user, in the Safari panel, what this Claude Code session is working on: a short task title and the current step. Call it when a browser task starts and whenever the step changes (e.g. title "Flywheel traineeship application", step "Filling the 9 questions"). Cheap; does not use the browser.', inputSchema: obj({ title: { type: 'string' }, step: { type: 'string' } }, ['title']) },
   { name: 'read_form', description: 'List every form field on the whole page (on- and off-screen) in order: id, type, the question text, required, options (select/radio/checkbox with [x] for checked), hints like word limits, and the current value. Also lists submit-type buttons. Use this instead of scrolling with read_page on forms.', inputSchema: obj() },
   { name: 'fill_form', description: 'Fill many fields in one call and read them back. fields: [{field, value}] where field is an id from read_form or a few words of the question. value: text; an option label for select/radio; a list of labels for checkbox groups; true/false for a single checkbox; a list of strings for tag inputs (each typed + Enter). Never presses submit; returns ok/CHECK/FAIL per field and the required fields still empty.', inputSchema: obj({ fields: { type: 'array', items: { type: 'object', properties: { field: { type: ['string', 'integer'] }, value: {} }, required: ['field', 'value'] } } }, ['fields']) },
   { name: 'page_text', description: 'Full text of the page (read_page truncates to 6000 chars). Use offset/limit to page through long pages.', inputSchema: obj({ offset: { type: 'integer' }, limit: { type: 'integer' } }) },
@@ -53,10 +54,14 @@ rl.on('line', async (line) => {
     return send({ jsonrpc: '2.0', id, result: { protocolVersion: params?.protocolVersion || '2025-06-18',
       capabilities: { tools: {}, ...(CHANNEL ? { experimental: { 'claude/channel': {} } } : {}) },
       serverInfo: { name: 'browser', version: '1.0' },
-      instructions: 'The user also talks to you from the ShieldPilot panel in Safari. Their panel messages arrive' + (CHANNEL ? ' as <channel source="safari"> blocks' : ' appended to browser tool results, or via check_messages') + '. Answer them with tell_user (they read the panel, not the terminal), and in your normal reply.' } });
+      instructions: 'The user also talks to you from the ShieldPilot panel in Safari. Their panel messages arrive' + (CHANNEL ? ' as <channel source="safari"> blocks' : ' appended to browser tool results, or via check_messages') + '. Answer them with tell_user (they read the panel, not the terminal), and in your normal reply. Keep the panel informed with set_status (task title + current step) when a browser task starts and when the step changes.' } });
   }
   if (method === 'tools/list') return send({ jsonrpc: '2.0', id, result: { tools: TOOLS } });
   if (method === 'tools/call') {
+    if (params.name === 'set_status') {
+      try { await chatOp({ op: 'status', title: String(params.arguments?.title || ''), step: String(params.arguments?.step || '') }); return send({ jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: 'Status shown in the Safari panel.' }] } }); }
+      catch (e) { return send({ jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: 'Bridge error: ' + e.message }], isError: true } }); }
+    }
     if (params.name === 'tell_user' || params.name === 'check_messages') {
       try {
         if (params.name === 'tell_user') { await chatOp({ op: 'say', text: String(params.arguments?.text || '') }); return send({ jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: 'Shown in the Safari panel.' }] } }); }
