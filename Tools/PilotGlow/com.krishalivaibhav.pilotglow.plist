@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>Label</key><string>com.krishalivaibhav.pilotglow</string>
-<key>ProgramArguments</key><array><string>/Users/vaibhavkrishali/Applications/PilotGlow.app/Contents/MacOS/PilotGlow</string></array>
+<key>ProgramArguments</key><array><string>/Users/YOUR_USER/Applications/PilotGlow.app/Contents/MacOS/PilotGlow</string></array>
 <key>RunAtLoad</key><true/>
 <key>KeepAlive</key><true/>
 <key>ProcessType</key><string>Interactive</string>

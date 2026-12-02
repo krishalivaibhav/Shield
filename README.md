@@ -1,6 +1,16 @@
 # Shield
 
-A personal Safari blocker for macOS: ads, trackers, annoyances and YouTube ads.
+**Ads off. Claude in view.** A Safari app for macOS that blocks ads, trackers, annoyances and YouTube ads, plus **ShieldPilot**: lets Claude (via Claude Code) work in your real Safari while you watch every step.
+
+[![Watch the 40-second demo](docs/media/shield-poster.jpg)](docs/media/shield-demo.mp4)
+
+▶ **[Watch the demo (40 s, MP4)](docs/media/shield-demo.mp4)**
+
+| | |
+|---|---|
+| ![Ads dissolving as the Shield line sweeps across a page](docs/media/shield-wipe.jpg) | **133,720 blocking rules** across three content blockers, each under Safari's 150,000-rule limit. **ShieldPilot**: Claude reads pages, fills whole forms in one call, shows what it sees, and never presses Submit, Pay or Sign in: those become numbered steps for you. |
+
+Licensed under GPL-3.0 (see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 | Component | Type | What it does |
 |---|---|---|
@@ -83,6 +93,7 @@ The `*` prefix also covers subdomains. Changing the allowlist reloads all three 
 - **Steps for the user:** `mark_for_user` numbers hand-offs in order. The page shows a pill "Your step N of M · Done · Next step"; Done jumps to the next step. Steps survive Safari restarts (re-matched by URL). `close_tab` refuses marked tabs.
 - **Panel:** with Remote on, the panel shows Claude's tab (Go), your numbered steps (Go) and a chat with the Claude Code session (`tell_user` / `check_messages`; panel messages are appended to the next browser tool result, or pushed live with `PILOT_CHANNEL=1` + Claude Code channels).
 - **Where is Claude:** every tab shows a floating pill ("Claude is working here" / "Claude is in <tab> · Go to tab"). Tab titles carry invisible markers (U+2063 Claude's tab, U+2064 a user step).
+- LaunchAgent plists in the repo use `/Users/YOUR_USER`: replace it with your home folder before loading them.
 - **PilotGlow** (`Tools/PilotGlow`, app in `~/Applications/PilotGlow.app`, LaunchAgent `com.krishalivaibhav.pilotglow`): reads Safari's tab bar through the Accessibility API and draws a pulsing orange glow on Claude's tab and an amber outline on step tabs, in normal and fullscreen windows. Needs **Privacy & Security → Accessibility**. Build: `xcrun swiftc -O Tools/PilotGlow/main.swift -o …/PilotGlow.app/Contents/MacOS/PilotGlow`, sign with your Apple Development identity. `PilotGlow --dump` prints what it sees.
 - **Forms:** `read_form` lists every field on the page (off-screen too) with its question, options, hints and value; `fill_form` fills many fields in one call by id or question words (text, select, radio, checkbox groups, tag inputs), reads them back, and never presses submit.
 - **Never edit files inside /Applications/Shield.app** (breaks the signature; Safari drops the extension). Rebuild with xcodebuild and `ditto` the Release app, then `lsregister -u` the DerivedData copy to avoid duplicate extensions in Safari.
