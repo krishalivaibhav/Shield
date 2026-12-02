@@ -4,3 +4,5 @@ xcuserdata/
 .swiftpm/
 DerivedData/
 *.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+# local pre-change copies of the bridge
+Tools/PilotBridge/backup-*/

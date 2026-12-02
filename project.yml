@@ -33,6 +33,7 @@ targets:
       - target: ShieldPrivacy
       - target: ShieldAnnoyances
       - target: ShieldTube
+      - target: ShieldPilot
       - sdk: SafariServices.framework
     settings:
       base:
@@ -147,5 +148,28 @@ targets:
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
     entitlements:
       path: Extensions/ShieldTube/ShieldTube.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+  ShieldPilot:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Extensions/ShieldPilot/SafariWebExtensionHandler.swift
+      - path: Extensions/ShieldPilot/Resources
+        buildPhase: resources
+    dependencies:
+      - sdk: SafariServices.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(SHIELD_BUNDLE_PREFIX).ShieldPilot
+    info:
+      path: Extensions/ShieldPilot/Info.plist
+      properties:
+        CFBundleDisplayName: ShieldPilot
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
+    entitlements:
+      path: Extensions/ShieldPilot/ShieldPilot.entitlements
       properties:
         com.apple.security.app-sandbox: true

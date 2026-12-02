@@ -8,6 +8,7 @@ A personal Safari blocker for macOS: ads, trackers, annoyances and YouTube ads.
 | **ShieldAds** | Content blocker | EasyList |
 | **ShieldPrivacy** | Content blocker | EasyPrivacy + Peter Lowe's list |
 | **ShieldAnnoyances** | Content blocker | Fanboy's Social + EasyList Cookie |
+| **ShieldPilot** | Safari Web Extension (MV3) | Claude browser agent. Toolbar button opens a chat panel on the page; Claude reads the page, takes screenshots, clicks, types, scrolls and navigates in the current tab. Calls the Anthropic API directly with your own key (Settings ⚙︎ in the panel), default model Opus 5.5 with server-side refusal fallback. Asks before irreversible actions. Clicks/typing are synthetic DOM events, so some sites (rich editors, some logins/payments) may ignore them. |
 | **ShieldTube** | Safari Web Extension (MV3) | Removes ads from YouTube player responses, skips or fast-forwards any ad that still plays, and hides banner and promoted ads. Its only host permission is `*://*.youtube.com/*`. |
 
 The lists are split across three extensions so each stays under Safari's limit of 150,000 rules per extension. The lists include element-hiding rules (`css-display-none`), so empty ad boxes collapse.
@@ -75,3 +76,13 @@ The `*` prefix also covers subdomains. Changing the allowlist reloads all three 
 - Rules are converted with Safari 16.4 syntax. The 150k limit per extension applies, and the CLI warns if a blocker gets close to it. To split further, add a `BlockerDefinition` in `FilterCatalog.swift` and a matching target in `project.yml`; the targets are generated from one template.
 - ShieldTube's `yt-main.js` runs in the page's MAIN world at `document_start`. It wraps `JSON.parse`, `Response.prototype.json` (for `/youtubei/v1/player|next|reel`) and the `ytInitialPlayerResponse` and `ytInitialData` globals, and deletes `adPlacements`, `playerAds`, `adSlots` and `adBreakHeartbeatParams`. `yt-skip.js` is the fallback. `yt-hide.css` hides display ads.
 - YouTube changes often. If ads come back, the CSS selectors and skip-button selectors are the first things to update.
+
+## ShieldPilot remote control (Claude Code ⇄ Safari)
+
+- **PilotBridge** (`Tools/PilotBridge`, LaunchAgent `com.krishalivaibhav.pilotbridge`, runs from `~/Library/Application Support/PilotBridge/` — copy `bridge.mjs`/`mcp.mjs` there after edits). Claude Code's `safari` MCP server (`mcp.mjs`) relays browser tools to the extension. Only loopback `Host` headers and extension origins are accepted (DNS-rebinding guard). `upload_file` reads files under `~` or `/Volumes`, never hidden files or `~/Library`.
+- **Steps for the user:** `mark_for_user` numbers hand-offs in order. The page shows a pill "Your step N of M · Done · Next step"; Done jumps to the next step. Steps survive Safari restarts (re-matched by URL). `close_tab` refuses marked tabs.
+- **Panel:** with Remote on, the panel shows Claude's tab (Go), your numbered steps (Go) and a chat with the Claude Code session (`tell_user` / `check_messages`; panel messages are appended to the next browser tool result, or pushed live with `PILOT_CHANNEL=1` + Claude Code channels).
+- **Where is Claude:** every tab shows a floating pill ("Claude is working here" / "Claude is in <tab> · Go to tab"). Tab titles carry invisible markers (U+2063 Claude's tab, U+2064 a user step).
+- **PilotGlow** (`Tools/PilotGlow`, app in `~/Applications/PilotGlow.app`, LaunchAgent `com.krishalivaibhav.pilotglow`): reads Safari's tab bar through the Accessibility API and draws a pulsing orange glow on Claude's tab and an amber outline on step tabs, in normal and fullscreen windows. Needs **Privacy & Security → Accessibility**. Build: `xcrun swiftc -O Tools/PilotGlow/main.swift -o …/PilotGlow.app/Contents/MacOS/PilotGlow`, sign with your Apple Development identity. `PilotGlow --dump` prints what it sees.
+- **Forms:** `read_form` lists every field on the page (off-screen too) with its question, options, hints and value; `fill_form` fills many fields in one call by id or question words (text, select, radio, checkbox groups, tag inputs), reads them back, and never presses submit.
+- **Never edit files inside /Applications/Shield.app** (breaks the signature; Safari drops the extension). Rebuild with xcodebuild and `ditto` the Release app, then `lsregister -u` the DerivedData copy to avoid duplicate extensions in Safari.

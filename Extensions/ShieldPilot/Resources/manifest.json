@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "ShieldPilot",
+  "version": "1.0",
+  "description": "Let Claude operate web pages in Safari: read, click, type, scroll and navigate.",
+  "permissions": [
+    "tabs",
+    "activeTab",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "ShieldPilot"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "toggle-panel": {
+      "suggested_key": {
+        "default": "Alt+Shift+K",
+        "mac": "Alt+Shift+K"
+      },
+      "description": "Open or close the ShieldPilot panel"
+    }
+  }
+}

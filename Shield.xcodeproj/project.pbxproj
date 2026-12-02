@@ -17,11 +17,13 @@
 		48E11EC9AF5F069CD4BDD664 /* yt-hide.css in Resources */ = {isa = PBXBuildFile; fileRef = F87261A2471542F852C08A27 /* yt-hide.css */; };
 		49D94A0FA25B0AA81B2E4CB4 /* SafariServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8FD2AA01C35A7B56420BF49A /* SafariServices.framework */; };
 		4B62B9E07227D7DA54714492 /* ContentBlockerRequestHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24758803864A003A65DE74C /* ContentBlockerRequestHandler.swift */; };
+		4BE277DF8F68E6C6D45F68D9 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21EFFD0F40BFAE51DF40770B /* SafariWebExtensionHandler.swift */; };
 		4DE24B1EA4788A6B6789A7BA /* ShieldPrivacy.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6DC0714A494CD8A98FE5CF8B /* ShieldPrivacy.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		59263D7A04BC7174EACD8804 /* ContentBlockerRequestHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24758803864A003A65DE74C /* ContentBlockerRequestHandler.swift */; };
 		601E1A7806252CBB3F54F4DD /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E9B9E07649814EE19E326F /* ContentView.swift */; };
 		6771F03D61E22A1B7B26B536 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C123DC4B86F6BF7898A9591D /* SharedStore.swift */; };
 		7388D7179A6AE0A9846D5298 /* yt-skip.js in Resources */ = {isa = PBXBuildFile; fileRef = 5D5A818BE75AA490FA5681D1 /* yt-skip.js */; };
+		79F40E9805FBFD9CE2257962 /* content.js in Resources */ = {isa = PBXBuildFile; fileRef = 882DB5C441944FF6E3AA1D5E /* content.js */; };
 		7A76F46FFC695CFF466F6419 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A496805C7CD10E092B88D2 /* SafariWebExtensionHandler.swift */; };
 		8F411936555A14C1E05DA0D7 /* yt-main.js in Resources */ = {isa = PBXBuildFile; fileRef = 5862C42FC8E9B9E0C2708B7D /* yt-main.js */; };
 		942894FD97F2ED785167FE89 /* ShieldTube.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 54A201BFFC2ADEA38F23897D /* ShieldTube.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -29,9 +31,13 @@
 		9B921F9D2433686D0DF76EBF /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C123DC4B86F6BF7898A9591D /* SharedStore.swift */; };
 		A2037A8F4F6452596DD12FC2 /* ShieldCore in Frameworks */ = {isa = PBXBuildFile; productRef = 295C4004EB2B1153A91C9A2B /* ShieldCore */; };
 		A6641D522C2CF180F579FB7A /* ShieldApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D25C192A768D91207FE67854 /* ShieldApp.swift */; };
+		A7777E43E770AD8228B0BE4B /* ShieldPilot.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7EF08580DC12FCF6DBC52A73 /* ShieldPilot.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A910BE31D372682821DF712B /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = CB8F1BB0FC79C461B19A597F /* background.js */; };
+		AA326F0B80C8CA9D895A09D8 /* SafariServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8FD2AA01C35A7B56420BF49A /* SafariServices.framework */; };
 		B37B507D773A4F37390335D8 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = AC2AE2A047565F9718E24796 /* manifest.json */; };
 		C7AE70C4CC3B095F5DB7C7FF /* ShieldModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7F72E1BD3384774EBA9DF0 /* ShieldModel.swift */; };
 		D2FB59DFFB8885FE1DD07415 /* ShieldAds.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 399811C1961866605D0689AD /* ShieldAds.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DA7A5BFCA99C82A702F33969 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 17E7F1544EF373EFFD2D0101 /* manifest.json */; };
 		DE8AEF3878AF0D5D7BFE1D4B /* blockerList.json in Resources */ = {isa = PBXBuildFile; fileRef = 004F43E75C4C9E179C360F9D /* blockerList.json */; };
 /* End PBXBuildFile section */
 
@@ -42,6 +48,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = EA3A4A2F4EB3F72EEC6E8103;
 			remoteInfo = ShieldAnnoyances;
+		};
+		507CC571B0433B8825739C75 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D5CE499E7DAA2986365857DC /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7ADE6A95E5CE073F210F10E8;
+			remoteInfo = ShieldPilot;
 		};
 		89D06136DBCB2F94B57ED705 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -77,6 +90,7 @@
 				4DE24B1EA4788A6B6789A7BA /* ShieldPrivacy.appex in Embed Foundation Extensions */,
 				0E3A5D9B95DCED6EFF98AF66 /* ShieldAnnoyances.appex in Embed Foundation Extensions */,
 				942894FD97F2ED785167FE89 /* ShieldTube.appex in Embed Foundation Extensions */,
+				A7777E43E770AD8228B0BE4B /* ShieldPilot.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -89,6 +103,8 @@
 		06DC98046E6E12AD1B0CCB8E /* blockerList.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = blockerList.json; sourceTree = "<group>"; };
 		0A7F78F747D4BFD5E8E368BA /* BundledFilters.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BundledFilters.json; sourceTree = "<group>"; };
 		16CDDB3CD48041840A559F95 /* blockerList.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = blockerList.json; sourceTree = "<group>"; };
+		17E7F1544EF373EFFD2D0101 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = manifest.json; sourceTree = "<group>"; };
+		21EFFD0F40BFAE51DF40770B /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
 		32D2D5B36B4A6FB67AD4EA14 /* ShieldAnnoyances.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShieldAnnoyances.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		399811C1961866605D0689AD /* ShieldAds.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShieldAds.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		523E24AD9313419AFA02D241 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -96,6 +112,8 @@
 		5862C42FC8E9B9E0C2708B7D /* yt-main.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "yt-main.js"; sourceTree = "<group>"; };
 		5D5A818BE75AA490FA5681D1 /* yt-skip.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "yt-skip.js"; sourceTree = "<group>"; };
 		6DC0714A494CD8A98FE5CF8B /* ShieldPrivacy.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShieldPrivacy.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		7EF08580DC12FCF6DBC52A73 /* ShieldPilot.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShieldPilot.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		882DB5C441944FF6E3AA1D5E /* content.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = content.js; sourceTree = "<group>"; };
 		8FD2AA01C35A7B56420BF49A /* SafariServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SafariServices.framework; path = System/Library/Frameworks/SafariServices.framework; sourceTree = SDKROOT; };
 		A24758803864A003A65DE74C /* ContentBlockerRequestHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentBlockerRequestHandler.swift; sourceTree = "<group>"; };
 		A5E9B9E07649814EE19E326F /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -103,6 +121,7 @@
 		C123DC4B86F6BF7898A9591D /* SharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStore.swift; sourceTree = "<group>"; };
 		C331C67C4624484201082891 /* Shield.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Shield.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C8B8178606002B9A3E975300 /* ShieldConverter */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ShieldConverter; path = Tools/ShieldConverter; sourceTree = SOURCE_ROOT; };
+		CB8F1BB0FC79C461B19A597F /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = background.js; sourceTree = "<group>"; };
 		CEA5CAB791DED6BB90C8E07D /* Shield.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Shield.entitlements; sourceTree = "<group>"; };
 		D25C192A768D91207FE67854 /* ShieldApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShieldApp.swift; sourceTree = "<group>"; };
 		DA7F72E1BD3384774EBA9DF0 /* ShieldModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShieldModel.swift; sourceTree = "<group>"; };
@@ -128,6 +147,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EBADC443FCB59F6AA3EE02F2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA326F0B80C8CA9D895A09D8 /* SafariServices.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -142,6 +169,15 @@
 				A2112C47F5BB389A47584DCF /* Frameworks */,
 				A4102D38001B89DDC8DA05EF /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		2D1C9F64BD37FB20838CB376 /* ShieldPilot */ = {
+			isa = PBXGroup;
+			children = (
+				21EFFD0F40BFAE51DF40770B /* SafariWebExtensionHandler.swift */,
+				A9292850AF83BDB4E08C77E3 /* Resources */,
+			);
+			path = ShieldPilot;
 			sourceTree = "<group>";
 		};
 		4553815087E16E7904F7A943 /* Packages */ = {
@@ -166,6 +202,7 @@
 				D38521DBFA2B22DDDBB8D4E2 /* ContentBlocker */,
 				76C5B41C551510396245F86F /* ShieldAds */,
 				E5D98651FDF53CB0D4E59CA3 /* ShieldAnnoyances */,
+				2D1C9F64BD37FB20838CB376 /* ShieldPilot */,
 				CCA5C355521DFB4ED9788E9E /* ShieldPrivacy */,
 				D254D22DC19C75B17E4C26AD /* ShieldTube */,
 			);
@@ -213,10 +250,21 @@
 				C331C67C4624484201082891 /* Shield.app */,
 				399811C1961866605D0689AD /* ShieldAds.appex */,
 				32D2D5B36B4A6FB67AD4EA14 /* ShieldAnnoyances.appex */,
+				7EF08580DC12FCF6DBC52A73 /* ShieldPilot.appex */,
 				6DC0714A494CD8A98FE5CF8B /* ShieldPrivacy.appex */,
 				54A201BFFC2ADEA38F23897D /* ShieldTube.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		A9292850AF83BDB4E08C77E3 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				CB8F1BB0FC79C461B19A597F /* background.js */,
+				882DB5C441944FF6E3AA1D5E /* content.js */,
+				17E7F1544EF373EFFD2D0101 /* manifest.json */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		B325D0453399C28EC75F9C4D /* App */ = {
@@ -295,6 +343,25 @@
 			productReference = 54A201BFFC2ADEA38F23897D /* ShieldTube.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		7ADE6A95E5CE073F210F10E8 /* ShieldPilot */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 16E7E34DB8604146303800CA /* Build configuration list for PBXNativeTarget "ShieldPilot" */;
+			buildPhases = (
+				83EAFDE8D9AA8E85594ACE53 /* Sources */,
+				04503DB98CA78342B4BCA098 /* Resources */,
+				EBADC443FCB59F6AA3EE02F2 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ShieldPilot;
+			packageProductDependencies = (
+			);
+			productName = ShieldPilot;
+			productReference = 7EF08580DC12FCF6DBC52A73 /* ShieldPilot.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		A7C52152A6E54C52452215FA /* ShieldPrivacy */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7325EB7B645394D0019977D4 /* Build configuration list for PBXNativeTarget "ShieldPrivacy" */;
@@ -365,6 +432,7 @@
 				EE7758F56308ED25284CF4BB /* PBXTargetDependency */,
 				C08923748AB757FBFFA1DC71 /* PBXTargetDependency */,
 				8C8BC53775854403C0B8C38D /* PBXTargetDependency */,
+				7E866265A4577974E15F3438 /* PBXTargetDependency */,
 			);
 			name = Shield;
 			packageProductDependencies = (
@@ -384,6 +452,10 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					0E7E322DAAD6AFF96ABC6FE6 = {
+						DevelopmentTeam = LC54H6KW98;
+						ProvisioningStyle = Automatic;
+					};
+					7ADE6A95E5CE073F210F10E8 = {
 						DevelopmentTeam = LC54H6KW98;
 						ProvisioningStyle = Automatic;
 					};
@@ -427,11 +499,22 @@
 				A7C52152A6E54C52452215FA /* ShieldPrivacy */,
 				EA3A4A2F4EB3F72EEC6E8103 /* ShieldAnnoyances */,
 				0E7E322DAAD6AFF96ABC6FE6 /* ShieldTube */,
+				7ADE6A95E5CE073F210F10E8 /* ShieldPilot */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		04503DB98CA78342B4BCA098 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A910BE31D372682821DF712B /* background.js in Resources */,
+				79F40E9805FBFD9CE2257962 /* content.js in Resources */,
+				DA7A5BFCA99C82A702F33969 /* manifest.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		21A92BCBE50524D576EDDA02 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -487,6 +570,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		83EAFDE8D9AA8E85594ACE53 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4BE277DF8F68E6C6D45F68D9 /* SafariWebExtensionHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97919A44A3094B586735A3F3 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -531,6 +622,11 @@
 			isa = PBXTargetDependency;
 			target = B37EE832D5CB0BA4A91C7CB6 /* ShieldAds */;
 			targetProxy = FF0C4E7D2166D31562943797 /* PBXContainerItemProxy */;
+		};
+		7E866265A4577974E15F3438 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7ADE6A95E5CE073F210F10E8 /* ShieldPilot */;
+			targetProxy = 507CC571B0433B8825739C75 /* PBXContainerItemProxy */;
 		};
 		8C8BC53775854403C0B8C38D /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -608,6 +704,22 @@
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		293F9B9FF95366B258A74A68 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Extensions/ShieldPilot/ShieldPilot.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Extensions/ShieldPilot/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SHIELD_BUNDLE_PREFIX).ShieldPilot";
+				SDKROOT = macosx;
 			};
 			name = Release;
 		};
@@ -691,6 +803,22 @@
 				SDKROOT = macosx;
 			};
 			name = Release;
+		};
+		9A960ED8A1787ACF6F4BA9C4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Extensions/ShieldPilot/ShieldPilot.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Extensions/ShieldPilot/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SHIELD_BUNDLE_PREFIX).ShieldPilot";
+				SDKROOT = macosx;
+			};
+			name = Debug;
 		};
 		AD54E57074F90492C2A9EA91 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -849,6 +977,15 @@
 			buildConfigurations = (
 				F85CB8BEDC9DD6B940FB82E4 /* Debug */,
 				8FA9C109BFF70ACEC8AC98DF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		16E7E34DB8604146303800CA /* Build configuration list for PBXNativeTarget "ShieldPilot" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9A960ED8A1787ACF6F4BA9C4 /* Debug */,
+				293F9B9FF95366B258A74A68 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
