@@ -466,6 +466,8 @@
     '.nt{font-weight:650;font-size:14px;letter-spacing:-.015em;line-height:1.25}.ns{font-size:12px;color:var(--fg2);line-height:1.35}',
     '.where{display:flex;align-items:center;gap:6px;font-size:12px;padding-top:2px}.where .wl{color:var(--fg3);flex:none}.where b{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.acts{margin-top:4px;border-top:.5px solid var(--line);padding-top:6px;display:flex;flex-direction:column;gap:3px}.act{display:flex;gap:8px;font-size:11.5px;color:var(--fg2);line-height:1.35}.act .at{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.act .aw{color:var(--fg3);flex:none;font-variant-numeric:tabular-nums}.act:first-child{color:var(--fg)}.act.err{color:var(--err)}',
+    '.thumb{display:block;position:relative;margin-top:4px;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--fill);cursor:pointer;width:100%}.thumb img{display:block;width:100%;max-height:150px;object-fit:cover;object-position:top}.thumb .tcap{position:absolute;left:6px;bottom:6px;font-size:10.5px;font-weight:600;color:#fff;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:3px 7px;border-radius:999px}',
+    '.more{align-self:flex-start;margin-top:2px;font-size:11.5px;font-weight:600;color:var(--acc);background:none;padding:2px 0}',
     '.sec{font:600 11px/1 -apple-system,system-ui;letter-spacing:.04em;text-transform:uppercase;color:var(--fg3);padding:6px 4px 0}',
     '.steps{background:var(--fill2);border-radius:14px;overflow:hidden}',
     '.step{display:flex;align-items:center;gap:10px;padding:10px 12px}.step+.step{box-shadow:0 -.5px 0 var(--line)}.step.here{background:rgba(255,159,10,.08)}',
@@ -483,12 +485,14 @@
   let running = false, pingTimer = null, shown = 0, remoteOn = false;
   const EXAMPLES = ['Summarize this page in 3 bullets', 'Find the pricing and compare the plans', 'Fill this form with my details, then stop before submitting'];
   let chatMsgs = [], chatLive = false, chatOffline = false, chatKey = '', pendingOut = [];
-  let chatActivity = [], chatStatus = null;
+  let chatActivity = [], chatStatus = null, actsOpen = false, thumb = null;
   async function pullChat() {
     const r = await api.runtime.sendMessage({ type: 'chatFeed' }).catch(() => null);
     if (!r) return;
     const k = JSON.stringify([r.msgs, r.connected, r.offline, r.activity, r.status, Math.floor(Date.now() / 15000)]);
-    if (k === chatKey) return; chatKey = k;
+    const th = await api.runtime.sendMessage({ type: 'thumb', since: thumb?.ts }).catch(() => null);
+    if (th) thumb = th;
+    if (k === chatKey && !th) return; chatKey = k;
     chatMsgs = r.msgs || []; chatLive = !!r.connected; chatOffline = !!r.offline; chatActivity = r.activity || []; chatStatus = r.status || null;
     pendingOut = pendingOut.filter((p) => p.n == null || !chatMsgs.some((m) => m.n === p.n));
     if (host.style.display !== 'none') refresh();
@@ -524,10 +528,18 @@
       if (agent.id !== c.self) where.append(btn('Go', 'go press', () => goto(agent.id)));
       now.append(where);
     }
-    const acts = chatActivity.slice(-5).reverse();
-    if (acts.length) {
+    if (thumb && agent && thumb.tabId === agent.id && Date.now() - thumb.ts < 30 * 60000) {
+      const fig = mk('button', 'thumb press'); fig.title = 'What Claude sees · ' + ago(thumb.ts) + (agent.id !== c.self ? ' · click to go there' : '');
+      const im = document.createElement('img'); im.src = thumb.data; im.alt = 'Screenshot of ' + (thumb.title || 'Claude\'s tab'); fig.append(im);
+      fig.append(mk('span', 'tcap', 'What Claude sees · ' + ago(thumb.ts)));
+      fig.onclick = () => { if (agent.id !== c.self) goto(agent.id); };
+      now.append(fig);
+    }
+    const all = chatActivity.slice().reverse();
+    if (all.length) {
       const ul = mk('div', 'acts');
-      for (const a of acts) { const r = mk('div', 'act' + (a.err ? ' err' : '')); r.append(mk('span', 'at', a.text)); r.append(mk('span', 'aw', ago(a.ts))); ul.append(r); }
+      for (const a of actsOpen ? all : all.slice(0, 5)) { const r = mk('div', 'act' + (a.err ? ' err' : '')); r.append(mk('span', 'at', a.text)); r.append(mk('span', 'aw', ago(a.ts))); ul.append(r); }
+      if (all.length > 5) ul.append(btn(actsOpen ? 'Show less' : 'Show all ' + all.length + ' actions', 'more press', () => { actsOpen = !actsOpen; refresh(); }));
       now.append(ul);
     }
     w.append(now);
@@ -545,8 +557,9 @@
       w.append(list);
     }
     const msgs = chatMsgs.slice(-30).concat(pendingOut.map((p) => ({ from: 'user', text: p.text, sending: p.sending, failed: p.failed })));
+    w.append(mk('div', 'sec', 'Chat with Claude Code'));
+    if (!msgs.length) w.append(mk('div', 'none', 'Type below to message the Claude Code session in your terminal. Its replies show up here.'));
     if (msgs.length) {
-      w.append(mk('div', 'sec', 'Messages'));
       const th = mk('div', 'thread');
       for (const m of msgs) {
         const d = mk('div', 'm ' + (m.from === 'user' ? 'user' : 'claude'), m.text); th.append(d);

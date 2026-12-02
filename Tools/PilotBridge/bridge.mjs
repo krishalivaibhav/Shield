@@ -271,7 +271,7 @@ const server = http.createServer(async (req, res) => {
       if (!String(b.text || '').trim()) return reply(400, { error: 'empty' });
       return reply(200, { msg: chatPush('user', b.text, { tab: b.tab || null }) });
     }
-    if (url.pathname === '/chat/feed') return reply(200, { msgs: chat.feed.slice(-60), connected: Date.now() - chat.lastMcp < 90000, activity: chat.activity.slice(-8), status: chat.status, now: Date.now() });
+    if (url.pathname === '/chat/feed') return reply(200, { msgs: chat.feed.slice(-60), connected: Date.now() - chat.lastMcp < 90000, activity: chat.activity.slice(-40), status: chat.status, now: Date.now() });
     if (url.pathname === '/health') return reply(200, { ok: true, busy: !!(task && !task.done) });
     if (url.pathname === '/task' && req.method === 'POST') {
       const b = await readJson(req);

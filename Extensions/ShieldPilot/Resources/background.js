@@ -145,6 +145,21 @@ async function gotoTab(id) {
   return !!t;
 }
 
+// A small picture of what Claude's tab shows, for the panel's Now card. Only possible when that tab
+// is the visible one in its window (Safari can only capture visible tabs); throttled.
+let thumbBusy = false;
+async function captureThumb() {
+  if (thumbBusy || (S.thumb && Date.now() - S.thumb.ts < 3000)) return;
+  thumbBusy = true;
+  try {
+    await sleep(600); // let the page settle after the action
+    const id = agentTabId(); if (id == null) return;
+    const t = await api.tabs.get(id).catch(() => null); if (!t || !t.active) return;
+    const data = await api.tabs.captureVisibleTab(t.windowId, { format: 'jpeg', quality: 45 }).catch(() => null);
+    if (data) S.thumb = { data, ts: Date.now(), tabId: id, title: cleanTitle(t.title) };
+  } finally { thumbBusy = false; }
+}
+
 async function runTool(name, input) {
   switch (name) {
     case 'close_tab': {
@@ -340,13 +355,14 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         S.remoteLeaderSeen = Date.now();
         await bridgeFetch('/result', { callId: t.callId, content, isError }).catch(() => {});
       }
-      if ((p.tools || []).length) markTabs();
+      if ((p.tools || []).length) { markTabs(); captureThumb(); }
       return { ok: !p.error, error: p.error };
     }
     if (msg.type === 'getState') return view();
     if (msg.type === 'getMark') { const tabs = await api.tabs.query({}).catch(() => []); const me = tabs.find((t) => t.id === sender.tab?.id) || sender.tab; return me ? markFor(me, tabs) : { role: null }; }
     if (msg.type === 'goto') return gotoTab(msg.tabId);
     if (msg.type === 'chatSend') return bridgeFetch('/chat/send', { text: msg.text, tab: sender.tab ? { id: sender.tab.id, title: cleanTitle(sender.tab.title), url: sender.tab.url } : null }).catch((e) => ({ error: e.message }));
+    if (msg.type === 'thumb') return S.thumb && S.thumb.ts !== msg.since ? S.thumb : null;
     if (msg.type === 'chatFeed') return bridgeFetch('/chat/feed').catch(() => ({ msgs: [], offline: true }));
     if (msg.type === 'todoDone') { // finish this step, then take the user straight to the next one
       if (S.todos) delete S.todos[sender.tab?.id];
