@@ -2,9 +2,9 @@
 
 **Ads off. Claude in view.** A Safari app for macOS that blocks ads, trackers, annoyances and YouTube ads, plus **ShieldPilot**: lets Claude (via Claude Code) work in your real Safari while you watch every step.
 
-[![Watch the 40-second demo](docs/media/shield-poster.jpg)](docs/media/shield-demo.mp4)
+[![Watch the 32-second demo](docs/media/shield-poster.jpg)](docs/media/shield-demo.mp4)
 
-▶ **[Watch the demo (40 s, MP4)](docs/media/shield-demo.mp4)**
+▶ **[Watch the demo (32 s, MP4, with sound)](docs/media/shield-demo.mp4)**
 
 | | |
 |---|---|
