@@ -27,3 +27,8 @@ ytm-promoted-sparkles-web-renderer,
 ad-slot-renderer {
   display: none !important;
 }
+
+/* Anti-adblock enforcement dialog (fallback if the payload slips through) */
+ytd-enforcement-message-view-model,
+tp-yt-paper-dialog:has(ytd-enforcement-message-view-model),
+tp-yt-iron-overlay-backdrop:has(~ tp-yt-paper-dialog ytd-enforcement-message-view-model) { display: none !important; }

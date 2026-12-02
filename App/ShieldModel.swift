@@ -122,12 +122,19 @@ final class ShieldModel: ObservableObject {
     /// so give up after 30 s; the new list is already on disk and Safari loads it on its next start.
     private func reload(_ blockerID: String) async throws {
         let id = extensionID(blockerID)
+        // Safari reports a rejected rule list (bad JSON, unsupported regex, too many rules)
+        // only through this error, so keep it instead of dropping it.
+        let box = ErrorBox()
         let finished = await withCheckedContinuation { (cont: CheckedContinuation<Bool, Never>) in
             let once = ResumeOnce(cont)
-            SFContentBlockerManager.reloadContentBlocker(withIdentifier: id) { _ in once.resume(true) }
+            SFContentBlockerManager.reloadContentBlocker(withIdentifier: id) { error in
+                box.error = error
+                once.resume(true)
+            }
             DispatchQueue.global().asyncAfter(deadline: .now() + 30) { once.resume(false) }
         }
         if !finished { reloadTimeouts.append(blockerID) }
+        if let error = box.error { throw error }
     }
     private var reloadTimeouts: [String] = []
 
@@ -176,6 +183,10 @@ extension JSONEncoder {
 }
 
 /// Resumes a continuation exactly once, whichever of Safari's answer or the timeout comes first.
+private final class ErrorBox: @unchecked Sendable {
+    var error: Error?
+}
+
 private final class ResumeOnce: @unchecked Sendable {
     private let lock = NSLock()
     private var cont: CheckedContinuation<Bool, Never>?

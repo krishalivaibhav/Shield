@@ -18,6 +18,9 @@
       for (const key of AD_KEYS) {
         if (key in obj) delete obj[key];
       }
+      // Anti-adblock "Ad blockers are not allowed" dialog payload.
+      const mr = obj.auxiliaryUi && obj.auxiliaryUi.messageRenderers;
+      if (mr && mr.enforcementMessageViewModel) delete mr.enforcementMessageViewModel;
       if (obj.playerResponse) strip(obj.playerResponse, depth + 1);
       if (obj.response) strip(obj.response, depth + 1);
     } catch (_) { /* frozen or exotic object: leave it alone */ }
@@ -25,7 +28,7 @@
   }
 
   const hasAds = (o) => o && typeof o === 'object' &&
-    (AD_KEYS.some((k) => k in o) || 'playerResponse' in o);
+    (AD_KEYS.some((k) => k in o) || 'playerResponse' in o || 'auxiliaryUi' in o);
 
   // 1. JSON.parse: covers XHR and inline JSON parsing.
   const origParse = JSON.parse;
