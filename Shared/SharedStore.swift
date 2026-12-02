@@ -68,6 +68,19 @@ enum SharedStore {
 
     // MARK: Rules for an extension
 
+    /// A file with the final rules for Safari: the source file itself when there is no allowlist,
+    /// otherwise a copy with the allowlist rule appended, written to a temporary file.
+    static func blockerListFile(for blockerID: String, bundled: URL?) -> URL? {
+        var source: URL? = nil
+        if let url = filterURL(blockerID), FileManager.default.fileExists(atPath: url.path) { source = url }
+        else if let url = bundled { source = url }
+        guard let src = source else { return nil }
+        if loadAllowlist().isEmpty { return src }
+        let out = FileManager.default.temporaryDirectory.appendingPathComponent(blockerID + "-rules.json")
+        do { try blockerListData(for: blockerID, bundled: bundled).write(to: out, options: .atomic); return out }
+        catch { return nil }
+    }
+
     /// Updated rules from the group container if present, otherwise the bundled copy,
     /// with the allowlist rule appended.
     static func blockerListData(for blockerID: String, bundled: URL?) -> Data {

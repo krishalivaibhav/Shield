@@ -30,8 +30,10 @@ Nothing was submitted, sent or bought; the Flywheel step was left untouched (sti
 10. Step amber outline never drew (marker compare), glow missing in fullscreen (searches all windows, draws above the fullscreen toolbar), multi-display / no-display guards.
 11. Panel: steps scrolled out of view under messages (messages now scroll on their own); untitled step tabs show the site name; read_page titles no longer contain the invisible marker; dead favicon/theme code removed; title marker regex no longer eats real titles starting with emoji.
 
+## Fixed later (Dec 2)
+- **Content blockers never loaded any rules.** The blocker plugins didn't link AppKit/SafariServices, so PlugInKit flagged them "misconfigured plugin", the handshake never completed and Safari timed out after 2 min (SFErrorDomain 3 / WKErrorDomain 7). Now linked, and rules are handed over as a file URL. Verified: AdSense and Google Analytics blocked, `#adbox` hidden on a real hostname (lvh.me). Element hiding does not apply on localhost/127.0.0.1, so test cosmetic rules on a real hostname.
+
 ## Needs you
-- **Ad blocking looked partial**: on a local test page the AdSense and Google Analytics scripts loaded; on adblock-tester.com element hiding worked but script blocking was "most likely passed / failed" mixed. Shield reports all blockers **On** and the rules include the right block entries. Suggest: open Shield → **Update filters**, then retest; if still loading, check the filter files in the App Group (Terminal can't read that folder).
 - **Hover** can't trigger CSS `:hover` menus (synthetic events) — a browser limit; sites with JS hover handlers work.
 - **Channel mode** (`PILOT_CHANNEL=1`) marks messages "seen" once pushed, even if Claude Code didn't enable channels. Leave it off unless you start Claude with channels.
 - Nothing is committed to git yet (ShieldPilot, PilotBridge, PilotGlow, README). Say "commit" when you want it.
