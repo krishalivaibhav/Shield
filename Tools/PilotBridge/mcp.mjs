@@ -2,6 +2,7 @@
 // Stdio MCP server that Claude Code launches. Each browser tool call is forwarded to the
 // bridge (bridge.mjs), which hands it to the Safari extension and waits for the result.
 import { createInterface } from 'node:readline';
+import { redact } from './redact.mjs';
 const PORT = process.env.PILOT_PORT || '47823';
 const TASK = process.env.PILOT_TASK || '';
 
@@ -9,9 +10,9 @@ const obj = (props = {}, required = []) => ({ type: 'object', properties: props,
 const TOOLS = [
   { name: 'read_page', description: 'Get the page URL, title, visible text (truncated) and interactive elements in the viewport (all=true: whole page), each with an id usable by click/type/hover. Includes controls inside open shadow DOM.', inputSchema: obj({ all: { type: 'boolean' } }) },
   { name: 'screenshot', description: 'Screenshot of the visible part of the page. Coordinates in it are CSS pixels usable by click {x,y} (unless the result says it is scaled).', inputSchema: obj() },
-  { name: 'click', description: 'Click an element by id from read_page, or at x,y from the latest screenshot.', inputSchema: obj({ id: { type: 'integer' }, x: { type: 'number' }, y: { type: 'number' } }) },
+  { name: 'click', description: 'Click an element by id from read_page, or at x,y from the latest screenshot. A click that submits, sends, pays, posts, deletes or similar shows the user an Approve/Deny card on the page and waits up to 45 s for their click; if they deny, do not retry.', inputSchema: obj({ id: { type: 'integer' }, x: { type: 'number' }, y: { type: 'number' } }) },
   { name: 'type', description: 'Type text into an input/textarea/editable element (by id, or the focused element).', inputSchema: obj({ id: { type: 'integer' }, text: { type: 'string' }, clear: { type: 'boolean' }, submit: { type: 'boolean' } }, ['text']) },
-  { name: 'key', description: 'Press a key on the focused element: Enter, Escape, Tab, ArrowDown, Backspace, etc.', inputSchema: obj({ key: { type: 'string' } }, ['key']) },
+  { name: 'key', description: 'Press a key on the focused element: Enter, Escape, Tab, ArrowDown, Backspace, etc. Enter that would submit a form or send a message waits for the user to approve on the page.', inputSchema: obj({ key: { type: 'string' } }, ['key']) },
   { name: 'scroll', description: 'Scroll the page (or element id) up/down by screens (default 0.8).', inputSchema: obj({ direction: { type: 'string', enum: ['up', 'down'] }, amount: { type: 'number' }, to: { type: 'string', enum: ['top', 'bottom'] }, id: { type: 'integer' }, x: { type: 'number' }, y: { type: 'number' } }) },
   { name: 'find', description: 'Find an element by its visible text or aria-label anywhere on the page (even off-screen), scroll it into view and return its id and coordinates.', inputSchema: obj({ text: { type: 'string' }, index: { type: 'integer', description: 'Which match, default 0' } }, ['text']) },
   { name: 'set_status', description: 'Show the user, in the Safari panel, what this Claude Code session is working on: a short task title and the current step. Call it when a browser task starts and whenever the step changes (e.g. title "Flywheel traineeship application", step "Filling the 9 questions"). Cheap; does not use the browser.', inputSchema: obj({ title: { type: 'string' }, step: { type: 'string' } }, ['title']) },
@@ -77,7 +78,7 @@ rl.on('line', async (line) => {
       const out = await r.json();
       // out.content is Anthropic-style blocks; convert to MCP content.
       const content = (Array.isArray(out.content) ? out.content : [{ type: 'text', text: String(out.content ?? '') }]).map((b) =>
-        b.type === 'image' ? { type: 'image', data: b.source.data, mimeType: b.source.media_type } : { type: 'text', text: b.text ?? String(b) });
+        b.type === 'image' ? { type: 'image', data: b.source.data, mimeType: b.source.media_type } : { type: 'text', text: redact(b.text ?? String(b)) });
       if (!CHANNEL) { // hand over panel messages with the next browser action
         const { msgs } = await chatOp({ op: 'take' }).catch(() => ({ msgs: [] }));
         if (msgs.length) content.push({ type: 'text', text: '📨 The user wrote to you in the Safari panel (reply with tell_user):\n' + fmtMsgs(msgs) });

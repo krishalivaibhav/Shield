@@ -11,4 +11,6 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.krishalivaibhav.pilo
 ```
 - Restart: `launchctl kickstart -k gui/$(id -u)/com.krishalivaibhav.pilotbridge`
 - Remove: `launchctl bootout gui/$(id -u)/com.krishalivaibhav.pilotbridge && rm ~/Library/LaunchAgents/com.krishalivaibhav.pilotbridge.plist`
+- Every browser action is also recorded, one JSON line each with secrets masked, in `~/Library/Application Support/PilotBridge/actions.log` (rotated to `actions.log.1` at 5 MB).
+- The LaunchAgent runs the copy in `~/Library/Application Support/PilotBridge/`: after changing the bridge, copy `bridge.mjs`, `mcp.mjs`, `redact.mjs` and `safari.mjs` there and restart it.
 - Log: /tmp/pilotbridge.log. The plist hardcodes the nvm node path (v20.20.2); edit it if node moves.
