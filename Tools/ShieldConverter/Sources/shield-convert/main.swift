@@ -29,7 +29,16 @@ for blocker in FilterCatalog.blockers {
     }
 }
 
-let meta: [String: Any] = ["generated": ISO8601DateFormatter().string(from: Date()), "counts": counts]
+// Merge into the existing metadata: a blocker that failed keeps its old blockerList.json,
+// so it keeps its old count too. The date only moves forward when every blocker was rebuilt.
+let metaURL = root.appendingPathComponent("App/Resources/BundledFilters.json")
+var meta = (try? JSONSerialization.jsonObject(with: Data(contentsOf: metaURL))) as? [String: Any] ?? [:]
+var mergedCounts = meta["counts"] as? [String: Int] ?? [:]
+mergedCounts.merge(counts) { _, new in new }
+meta["counts"] = mergedCounts
+if !failed || meta["generated"] == nil {
+    meta["generated"] = ISO8601DateFormatter().string(from: Date())
+}
 let metaData = try JSONSerialization.data(withJSONObject: meta, options: [.prettyPrinted, .sortedKeys])
-try metaData.write(to: root.appendingPathComponent("App/Resources/BundledFilters.json"))
+try metaData.write(to: metaURL, options: .atomic)
 exit(failed ? 1 : 0)
